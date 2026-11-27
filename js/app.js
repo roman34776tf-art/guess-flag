@@ -170,7 +170,10 @@
     shareBtn: $('#share-btn'),
 
     confetti: $('#confetti-layer'),
-    toast: $('#toast')
+    toast: $('#toast'),
+    changelogModal: $('#changelog-modal'),
+    changelogDialog: $('.changelog-dialog'),
+    changelogClose: $('#changelog-close')
   };
 
   var state = {
@@ -181,6 +184,7 @@
     menuOpen: false,
     activeOption: -1,
     filteredCountries: [],
+    suppressSubmitUntil: 0,
     deck: [],
     index: 0,
     questionNo: 1,
@@ -205,6 +209,7 @@
     previousBestStreak: 0,
     previousModeBest: null,
     lastFocused: null,
+    changelogOpen: false,
     keyboardUser: false
   };
 
@@ -332,6 +337,43 @@
     });
   }
 
+  function openChangelog() {
+    if (!el.changelogModal || state.changelogOpen) return;
+    state.lastFocused = document.activeElement;
+    state.changelogOpen = true;
+    el.changelogModal.hidden = false;
+    document.body.classList.add('modal-open');
+    window.setTimeout(function () {
+      if (el.changelogClose) el.changelogClose.focus({ preventScroll: true });
+    }, 40);
+  }
+
+  function closeChangelog() {
+    if (!el.changelogModal || !state.changelogOpen) return;
+    state.changelogOpen = false;
+    el.changelogModal.hidden = true;
+    document.body.classList.remove('modal-open');
+    if (state.lastFocused && typeof state.lastFocused.focus === 'function') {
+      state.lastFocused.focus({ preventScroll: true });
+    }
+  }
+
+  function trapChangelogFocus(event) {
+    if (!state.changelogOpen || event.key !== 'Tab' || !el.changelogDialog) return;
+    var focusable = $$('button, a[href], input, [tabindex]:not([tabindex="-1"])', el.changelogDialog)
+      .filter(function (node) { return !node.disabled && node.offsetParent !== null; });
+    if (!focusable.length) return;
+    var first = focusable[0];
+    var last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
+
   function updateRecordLine() {
     if (!el.recordLine) return;
     var stats = loadStats();
@@ -455,23 +497,15 @@
 
   function buildCountryIndex() {
     COUNTRY_INDEX = FLAGS.map(function (flag) {
-      return {
-        flag: flag,
-        name: flag.name,
-        search: guessCandidates(flag).join(' ')
-      };
-    }).sort(function (a, b) {
-      return a.name.localeCompare(b.name, 'ru');
-    });
+      return { flag: flag, name: flag.name, search: guessCandidates(flag).join(' ') };
+    }).sort(function (a, b) { return a.name.localeCompare(b.name, 'ru'); });
   }
 
   function updateGuessHint() {
     if (!el.questionHint || state.answerMode !== 'input' || state.revealed) return;
-    if (document.activeElement === el.guessInput) {
-      el.questionHint.innerHTML = '<kbd>Enter</kbd> — проверить · <kbd>↓</kbd> — список';
-    } else {
-      el.questionHint.innerHTML = '<kbd>Enter</kbd> — начать ввод';
-    }
+    el.questionHint.innerHTML = document.activeElement === el.guessInput
+      ? '<kbd>Enter</kbd> — проверить · <kbd>↓</kbd> — список'
+      : '<kbd>Enter</kbd> — начать ввод';
   }
 
   function openCountryMenu() {
@@ -496,24 +530,20 @@
   }
 
   function renderCountryOptions(query) {
-    if (!el.countryList) return;
     var normalized = normalizeAnswer(query);
     var matches = COUNTRY_INDEX.filter(function (item) {
       return !normalized || item.search.indexOf(normalized) !== -1;
     });
-
     state.filteredCountries = matches;
     state.activeOption = -1;
     el.countryList.innerHTML = '';
-
     if (!matches.length) {
       var empty = document.createElement('div');
       empty.className = 'country-empty';
-      empty.textContent = 'Ничего не найдено — можно всё равно проверить введённый вариант';
+      empty.textContent = 'Ничего не найдено';
       el.countryList.appendChild(empty);
       return;
     }
-
     var fragment = document.createDocumentFragment();
     matches.forEach(function (item, index) {
       var option = document.createElement('div');
@@ -523,49 +553,39 @@
       option.setAttribute('aria-selected', 'false');
       option.dataset.index = String(index);
       option.textContent = item.name;
-      option.addEventListener('pointerdown', function (event) {
-        event.preventDefault();
-      });
-      option.addEventListener('click', function () {
-        selectCountry(item);
-      });
+      option.addEventListener('pointerdown', function (event) { event.preventDefault(); });
+      option.addEventListener('click', function () { selectCountry(item); });
       fragment.appendChild(option);
     });
     el.countryList.appendChild(fragment);
+    setActiveCountry(0);
   }
 
   function setActiveCountry(index) {
-    if (!state.menuOpen || !state.filteredCountries.length) return;
     var count = state.filteredCountries.length;
+    if (!count) return;
     if (index < 0) index = count - 1;
     if (index >= count) index = 0;
     state.activeOption = index;
-
     $$('.country-option', el.countryList).forEach(function (option) {
-      var isActive = Number(option.dataset.index) === index;
-      option.classList.toggle('is-active', isActive);
-      option.setAttribute('aria-selected', isActive ? 'true' : 'false');
+      var active = Number(option.dataset.index) === index;
+      option.classList.toggle('is-active', active);
+      option.setAttribute('aria-selected', active ? 'true' : 'false');
     });
-
-    var active = $('#country-option-' + index, el.countryList);
-    if (active) {
-      el.guessInput.setAttribute('aria-activedescendant', active.id);
-      active.scrollIntoView({ block: 'nearest' });
+    var activeEl = $('#country-option-' + index, el.countryList);
+    if (activeEl) {
+      el.guessInput.setAttribute('aria-activedescendant', activeEl.id);
+      activeEl.scrollIntoView({ block: 'nearest' });
     }
   }
 
   function selectCountry(item) {
     el.guessInput.value = item.name;
-    el.guessFeedback.textContent = '';
-    el.guessFeedback.classList.remove('is-error');
+    state.suppressSubmitUntil = performance.now() + 300;
     closeCountryMenu();
     el.guessInput.focus({ preventScroll: true });
     var end = el.guessInput.value.length;
-    try {
-      el.guessInput.setSelectionRange(end, end);
-    } catch (error) {
-      /* ignore */
-    }
+    try { el.guessInput.setSelectionRange(end, end); } catch (error) {}
   }
 
   function shadeHex(hex, percent) {
@@ -619,6 +639,7 @@
   }
 
   function setScreen(name) {
+    if (state.changelogOpen) closeChangelog();
     state.screen = name;
     el.body.dataset.screen = name;
     Object.keys(screens).forEach(function (key) {
@@ -1208,6 +1229,7 @@
   function handleGuessSubmit(event) {
     if (event) event.preventDefault();
     if (state.answerMode !== 'input' || state.revealed || state.isOver) return;
+    if (performance.now() < state.suppressSubmitUntil) return;
 
     closeCountryMenu();
     var value = el.guessInput.value.trim();
@@ -1280,12 +1302,7 @@
           el.guessToggle.setAttribute('aria-expanded', 'true');
         }
       });
-      el.guessInput.addEventListener('focus', function () {
-        window.setTimeout(updateGuessHint, 0);
-      });
-      el.guessInput.addEventListener('blur', function () {
-        window.setTimeout(updateGuessHint, 0);
-      });
+      el.guessInput.addEventListener('focus', updateGuessHint);
       el.guessInput.addEventListener('click', function () {
         if (state.answerMode === 'input' && !state.revealed && !state.menuOpen) openCountryMenu();
       });
@@ -1298,35 +1315,35 @@
           event.preventDefault();
           if (!state.menuOpen) openCountryMenu();
           setActiveCountry(state.activeOption - 1);
-        } else if (event.key === 'Escape') {
-          if (state.menuOpen) {
-            event.preventDefault();
-            closeCountryMenu();
-          }
+        } else if (event.key === 'Escape' && state.menuOpen) {
+          event.preventDefault();
+          closeCountryMenu();
         } else if (event.key === 'Tab') {
           closeCountryMenu();
-        } else if (event.key === 'Enter' && state.menuOpen && state.activeOption >= 0) {
+        } else if (event.key === 'Enter' && state.menuOpen) {
           event.preventDefault();
-          var selected = state.filteredCountries[state.activeOption];
-          if (selected) selectCountry(selected);
+          event.stopPropagation();
+          if (state.filteredCountries.length) {
+            var index = state.activeOption >= 0 ? state.activeOption : 0;
+            selectCountry(state.filteredCountries[index]);
+          }
+        } else if (event.key === 'Enter') {
+          event.preventDefault();
+          handleGuessSubmit(event);
         }
       });
     }
     if (el.guessToggle) {
       el.guessToggle.addEventListener('click', function () {
-        if (state.menuOpen) {
-          closeCountryMenu();
-          el.guessInput.focus({ preventScroll: true });
-        } else {
+        if (state.menuOpen) closeCountryMenu();
+        else {
           el.guessInput.focus({ preventScroll: true });
           openCountryMenu();
         }
       });
     }
     document.addEventListener('pointerdown', function (event) {
-      if (state.menuOpen && el.guessBlock && !el.guessBlock.contains(event.target)) {
-        closeCountryMenu();
-      }
+      if (state.menuOpen && el.guessBlock && !el.guessBlock.contains(event.target)) closeCountryMenu();
     }, true);
 
     if (el.startBtn) el.startBtn.addEventListener('click', startGame);
@@ -1340,6 +1357,21 @@
         applyTheme(getTheme() === 'dark' ? 'light' : 'dark', true);
       });
     }
+    $$('[data-changelog]').forEach(function (button) {
+      button.addEventListener('click', openChangelog);
+    });
+    $$('[data-close-changelog]').forEach(function (button) {
+      button.addEventListener('click', closeChangelog);
+    });
+    document.addEventListener('keydown', function (event) {
+      if (!state.changelogOpen) return;
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeChangelog();
+      } else {
+        trapChangelogFocus(event);
+      }
+    });
     if (el.brandHome) {
       el.brandHome.addEventListener('click', function (event) {
         event.preventDefault();
@@ -1364,7 +1396,6 @@
           if (event.key === 'Enter' && tag !== 'button') {
             event.preventDefault();
             el.guessInput.focus({ preventScroll: true });
-            if (!state.menuOpen) openCountryMenu();
           }
           return;
         }
@@ -1446,3 +1477,5 @@
     initialize();
   }
 })();
+
+
