@@ -1,4 +1,4 @@
-﻿/* ============================================================
+/* ============================================================
    АТЛАС — флаги мира
    Тёплая бумага, глубокий лес, латунь и коралл.
    ============================================================ */
@@ -2588,6 +2588,255 @@ kbd {
   text-align: center;
 }
 
+/* ---------- версия и changelog ---------- */
+
+.version-link {
+  display: inline-flex;
+  height: 31px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 10px;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s, background 0.2s;
+}
+
+.version-link:hover {
+  color: var(--forest);
+  background: var(--gold-pale);
+  border-color: rgba(183, 138, 68, 0.45);
+}
+
+.version-link:focus-visible {
+  outline: 2px solid var(--coral);
+  outline-offset: 2px;
+}
+
+.version-link--footer {
+  height: auto;
+  padding: 0;
+  color: var(--muted-dark);
+  border: 0;
+  border-bottom: 1px solid transparent;
+  border-radius: 0;
+  font-size: 8px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.version-link--footer:hover {
+  color: var(--forest);
+  background: transparent;
+  border-bottom-color: var(--gold);
+}
+
+body[data-screen="game"] .head-side .version-link,
+body[data-screen="result"] .head-side .version-link {
+  display: none;
+}
+
+.changelog-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 1300;
+  display: grid;
+  padding: 20px;
+  place-items: center;
+}
+
+.changelog-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(9, 18, 13, 0.62);
+  backdrop-filter: blur(7px);
+}
+
+.changelog-dialog {
+  position: relative;
+  z-index: 1;
+  width: min(560px, 100%);
+  max-height: min(84vh, 780px);
+  overflow-y: auto;
+  padding: clamp(24px, 4vw, 38px);
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 28px;
+  box-shadow: 0 40px 100px -30px rgba(0, 0, 0, 0.72);
+  animation: changelog-in 0.35s var(--ease-out) both;
+}
+
+@keyframes changelog-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.changelog-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 36px;
+  height: 36px;
+}
+
+.changelog-dialog .eyebrow {
+  padding-right: 36px;
+}
+
+.changelog-title {
+  margin: 14px 0 8px;
+  font-family: var(--font-serif);
+  font-size: clamp(38px, 5vw, 54px);
+  font-weight: 500;
+  letter-spacing: -0.05em;
+  line-height: 0.96;
+}
+
+.changelog-lead {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.changelog-badge {
+  display: inline-flex;
+  padding: 5px 8px;
+  color: var(--forest);
+  background: var(--gold-pale);
+  border: 1px solid rgba(183, 138, 68, 0.35);
+  border-radius: 999px;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.changelog-list {
+  position: relative;
+  display: grid;
+  gap: 0;
+  margin: 25px 0 24px;
+  padding: 0;
+  list-style: none;
+}
+
+.changelog-list::before {
+  content: "";
+  position: absolute;
+  top: 8px;
+  bottom: 12px;
+  left: 4px;
+  width: 1px;
+  background: var(--line-strong);
+}
+
+.changelog-list li {
+  position: relative;
+  display: flex;
+  gap: 14px;
+  padding-bottom: 19px;
+}
+
+.changelog-list li:last-child {
+  padding-bottom: 0;
+}
+
+.changelog-dot {
+  position: relative;
+  z-index: 1;
+  width: 9px;
+  height: 9px;
+  flex: 0 0 auto;
+  margin-top: 4px;
+  background: var(--gold);
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px var(--surface);
+}
+
+.changelog-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.changelog-head strong {
+  color: var(--coral);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+
+.changelog-head span {
+  color: var(--muted);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.changelog-list h3 {
+  margin: 3px 0 4px;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+
+.changelog-list p {
+  margin: 0;
+  color: var(--muted-dark);
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.changelog-ok {
+  width: 100%;
+  min-height: 52px;
+  justify-content: space-between;
+}
+
+body.modal-open {
+  overflow: hidden;
+}
+
+html[data-theme="dark"] .version-link:hover {
+  color: var(--forest-contrast);
+  background: var(--gold-pale);
+}
+
+html[data-theme="dark"] .changelog-dialog {
+  background: var(--surface);
+}
+
+html[data-theme="dark"] .changelog-badge {
+  color: var(--gold-soft);
+  background: rgba(211, 167, 92, 0.12);
+  border-color: rgba(211, 167, 92, 0.35);
+}
+
+html[data-theme="dark"] .changelog-ok {
+  color: var(--forest-contrast);
+}
+
 /* ---------- ночная тема ---------- */
 
 html[data-theme="dark"] body::before {
@@ -2948,6 +3197,30 @@ html[data-theme="dark"] .site-foot span {
     display: none;
   }
 
+  .version-link {
+    height: 29px;
+    padding: 0 8px;
+    font-size: 8px;
+  }
+
+  .changelog-layer {
+    padding: 10px;
+  }
+
+  .changelog-dialog {
+    max-height: 88vh;
+    padding: 25px 18px 18px;
+    border-radius: 22px;
+  }
+
+  .changelog-title {
+    font-size: 38px;
+  }
+
+  .changelog-list p {
+    font-size: 10px;
+  }
+
   .menu-grid {
     padding: 4px 16px 20px;
   }
@@ -3254,6 +3527,7 @@ html[data-theme="dark"] .site-foot span {
     transition-duration: 0.01ms !important;
   }
 }
+
 
 
 

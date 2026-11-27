@@ -23,8 +23,8 @@
     })();
   </script>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="css/fonts.css?v=20261127-5">
-  <link rel="stylesheet" href="css/styles.css?v=20261127-5">
+  <link rel="stylesheet" href="css/fonts.css?v=20261127-6">
+  <link rel="stylesheet" href="css/styles.css?v=20261127-6">
 </head>
 <body data-screen="menu">
   <a class="skip-link" href="#main">Перейти к содержимому</a>
@@ -95,6 +95,7 @@
     </a>
 
     <div class="head-side">
+      <button class="version-link" type="button" data-changelog aria-haspopup="dialog" aria-controls="changelog-modal">v1.5.0</button>
       <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Включить тёмную тему" aria-pressed="false">
         <svg class="icon theme-icon theme-icon--sun" aria-hidden="true"><use href="#i-sun"></use></svg>
         <svg class="icon theme-icon theme-icon--moon" aria-hidden="true"><use href="#i-moon"></use></svg>
@@ -486,19 +487,74 @@
       <a href="https://ru.wikipedia.org/wiki/%D0%A1%D0%BF%D0%B8%D1%81%D0%BE%D0%BA_%D0%B3%D0%BE%D1%81%D1%83%D0%B4%D0%B0%D1%80%D1%81%D1%82%D0%B2" target="_blank" rel="noopener noreferrer">Список государств</a>
       <span aria-hidden="true">·</span>
       <a href="https://commons.wikimedia.org/" target="_blank" rel="noopener noreferrer">Флаги</a>
+      <span aria-hidden="true">·</span>
+      <button class="version-link version-link--footer" type="button" data-changelog aria-haspopup="dialog" aria-controls="changelog-modal">v1.5.0</button>
     </p>
   </footer>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <div class="changelog-layer" id="changelog-modal" hidden>
+    <div class="changelog-backdrop" data-close-changelog></div>
+    <section class="changelog-dialog" role="dialog" aria-modal="true" aria-labelledby="changelog-title" tabindex="-1">
+      <button class="icon-btn changelog-close" id="changelog-close" type="button" data-close-changelog aria-label="Закрыть историю обновлений">
+        <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+      </button>
+      <p class="eyebrow"><span class="eyebrow-star" aria-hidden="true">✦</span> История обновлений</p>
+      <h2 class="changelog-title" id="changelog-title">Что нового</h2>
+      <p class="changelog-lead"><span class="changelog-badge">v1.5.0</span> 27 ноября 2026</p>
+
+      <ol class="changelog-list">
+        <li>
+          <span class="changelog-dot" aria-hidden="true"></span>
+          <div>
+            <div class="changelog-head"><strong>1.5.0</strong><span>сегодня</span></div>
+            <h3>Список стран и Enter</h3>
+            <p>Выпадающий список из 195 стран. Enter выбирает первый пункт, а поле остаётся редактируемым.</p>
+          </div>
+        </li>
+        <li>
+          <span class="changelog-dot" aria-hidden="true"></span>
+          <div>
+            <div class="changelog-head"><strong>1.4.0</strong><span>ранее</span></div>
+            <h3>Тёмная тема</h3>
+            <p>Переключатель темы, прощение небольших опечаток и сброс личных рекордов.</p>
+          </div>
+        </li>
+        <li>
+          <span class="changelog-dot" aria-hidden="true"></span>
+          <div>
+            <div class="changelog-head"><strong>1.3.0</strong><span>ранее</span></div>
+            <h3>Таймер и дистанции</h3>
+            <p>Марафон до первой ошибки, дистанции на 25, 50, 75 и 100 флагов, таймер на каждый флаг.</p>
+          </div>
+        </li>
+        <li>
+          <span class="changelog-dot" aria-hidden="true"></span>
+          <div>
+            <div class="changelog-head"><strong>1.0.0</strong><span>старт</span></div>
+            <h3>Первый запуск</h3>
+            <p>195 флагов, режим карточек, статистика и личные рекорды.</p>
+          </div>
+        </li>
+      </ol>
+
+      <button class="btn btn-primary changelog-ok" type="button" data-close-changelog>
+        <span>Понятно</span>
+        <span class="btn-round" aria-hidden="true"><svg class="icon"><use href="#i-check"></use></svg></span>
+      </button>
+    </section>
+  </div>
+
   <noscript>
     <div class="noscript">Для игры нужен JavaScript. Включите его в настройках браузера.</div>
   </noscript>
 
-  <script src="js/data.js?v=20261127-5"></script>
-  <script src="js/app.js?v=20261127-5"></script>
+  <script src="js/data.js?v=20261127-6"></script>
+  <script src="js/app.js?v=20261127-6"></script>
 </body>
 </html>
+
 
 
 

@@ -170,7 +170,10 @@
     shareBtn: $('#share-btn'),
 
     confetti: $('#confetti-layer'),
-    toast: $('#toast')
+    toast: $('#toast'),
+    changelogModal: $('#changelog-modal'),
+    changelogDialog: $('.changelog-dialog'),
+    changelogClose: $('#changelog-close')
   };
 
   var state = {
@@ -205,6 +208,7 @@
     previousBestStreak: 0,
     previousModeBest: null,
     lastFocused: null,
+    changelogOpen: false,
     keyboardUser: false
   };
 
@@ -330,6 +334,43 @@
     return Object.keys(stats.scores || {}).some(function (key) {
       return Number(stats.scores[key]) > 0;
     });
+  }
+
+  function openChangelog() {
+    if (!el.changelogModal || state.changelogOpen) return;
+    state.lastFocused = document.activeElement;
+    state.changelogOpen = true;
+    el.changelogModal.hidden = false;
+    document.body.classList.add('modal-open');
+    window.setTimeout(function () {
+      if (el.changelogClose) el.changelogClose.focus({ preventScroll: true });
+    }, 40);
+  }
+
+  function closeChangelog() {
+    if (!el.changelogModal || !state.changelogOpen) return;
+    state.changelogOpen = false;
+    el.changelogModal.hidden = true;
+    document.body.classList.remove('modal-open');
+    if (state.lastFocused && typeof state.lastFocused.focus === 'function') {
+      state.lastFocused.focus({ preventScroll: true });
+    }
+  }
+
+  function trapChangelogFocus(event) {
+    if (!state.changelogOpen || event.key !== 'Tab' || !el.changelogDialog) return;
+    var focusable = $$('button, a[href], input, [tabindex]:not([tabindex="-1"])', el.changelogDialog)
+      .filter(function (node) { return !node.disabled && node.offsetParent !== null; });
+    if (!focusable.length) return;
+    var first = focusable[0];
+    var last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
   }
 
   function updateRecordLine() {
@@ -596,6 +637,7 @@
   }
 
   function setScreen(name) {
+    if (state.changelogOpen) closeChangelog();
     state.screen = name;
     el.body.dataset.screen = name;
     Object.keys(screens).forEach(function (key) {
@@ -1308,6 +1350,21 @@
         applyTheme(getTheme() === 'dark' ? 'light' : 'dark', true);
       });
     }
+    $$('[data-changelog]').forEach(function (button) {
+      button.addEventListener('click', openChangelog);
+    });
+    $$('[data-close-changelog]').forEach(function (button) {
+      button.addEventListener('click', closeChangelog);
+    });
+    document.addEventListener('keydown', function (event) {
+      if (!state.changelogOpen) return;
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeChangelog();
+      } else {
+        trapChangelogFocus(event);
+      }
+    });
     if (el.brandHome) {
       el.brandHome.addEventListener('click', function (event) {
         event.preventDefault();
