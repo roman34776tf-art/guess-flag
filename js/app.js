@@ -497,7 +497,13 @@
 
   function buildCountryIndex() {
     COUNTRY_INDEX = FLAGS.map(function (flag) {
-      return { flag: flag, name: flag.name, search: guessCandidates(flag).join(' ') };
+      return {
+        flag: flag,
+        name: flag.name,
+        normName: normalizeAnswer(flag.name),
+        normOfficial: normalizeAnswer(flag.official),
+        aliases: (ALIASES[flag.code] || []).map(normalizeAnswer)
+      };
     }).sort(function (a, b) { return a.name.localeCompare(b.name, 'ru'); });
   }
 
@@ -529,11 +535,40 @@
     updateGuessHint();
   }
 
+  function countryRank(item, query) {
+    if (!query) return 0;
+    if (item.normName === query) return 100;
+    if (item.aliases.indexOf(query) !== -1) return 95;
+    if (item.normName.indexOf(query) === 0) return 90;
+    if (item.aliases.some(function (alias) { return alias.indexOf(query) === 0; })) return 80;
+    if (item.normName.indexOf(query) !== -1) return 70;
+    if (item.aliases.some(function (alias) { return alias.indexOf(query) !== -1; })) return 60;
+    if (item.normOfficial.indexOf(query) === 0) return 50;
+    if (item.normOfficial.indexOf(query) !== -1) return 40;
+    return -1;
+  }
+
   function renderCountryOptions(query) {
     var normalized = normalizeAnswer(query);
-    var matches = COUNTRY_INDEX.filter(function (item) {
-      return !normalized || item.search.indexOf(normalized) !== -1;
-    });
+    var matches;
+
+    if (!normalized) {
+      matches = COUNTRY_INDEX.slice();
+    } else {
+      var primary = [];
+      var fallback = [];
+      COUNTRY_INDEX.forEach(function (item) {
+        var rank = countryRank(item, normalized);
+        if (rank >= 60) primary.push({ item: item, rank: rank });
+        else if (rank >= 0) fallback.push({ item: item, rank: rank });
+      });
+      var source = primary.length ? primary : fallback;
+      source.sort(function (a, b) {
+        return b.rank - a.rank || a.item.name.localeCompare(b.item.name, 'ru');
+      });
+      matches = source.map(function (entry) { return entry.item; });
+    }
+
     state.filteredCountries = matches;
     state.activeOption = -1;
     el.countryList.innerHTML = '';
