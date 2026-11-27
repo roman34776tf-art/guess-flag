@@ -14,6 +14,7 @@
   };
 
   var FLAGS = Array.isArray(window.FLAGS) ? window.FLAGS.slice() : [];
+  var COUNTRY_INDEX = [];
   var PREF_KEY = 'atlas-prefs-v1';
   var STATS_KEY = 'atlas-stats-v1';
   var THEME_KEY = 'atlas-theme';
@@ -131,7 +132,10 @@
     guessBlock: $('#guess-block'),
     guessForm: $('#guess-form'),
     guessInput: $('#guess-input'),
+    guessToggle: $('#guess-toggle'),
     guessFeedback: $('#guess-feedback'),
+    countryMenu: $('#country-menu'),
+    countryList: $('#country-list'),
     revealBtn: $('#reveal-btn'),
     revealLabel: $('#reveal-label'),
     answerPanel: $('#answer-panel'),
@@ -174,6 +178,9 @@
     mode: 'error',
     timer: 0,
     answerMode: 'cards',
+    menuOpen: false,
+    activeOption: -1,
+    filteredCountries: [],
     deck: [],
     index: 0,
     questionNo: 1,
@@ -446,6 +453,121 @@
     }, 450);
   }
 
+  function buildCountryIndex() {
+    COUNTRY_INDEX = FLAGS.map(function (flag) {
+      return {
+        flag: flag,
+        name: flag.name,
+        search: guessCandidates(flag).join(' ')
+      };
+    }).sort(function (a, b) {
+      return a.name.localeCompare(b.name, 'ru');
+    });
+  }
+
+  function updateGuessHint() {
+    if (!el.questionHint || state.answerMode !== 'input' || state.revealed) return;
+    if (document.activeElement === el.guessInput) {
+      el.questionHint.innerHTML = '<kbd>Enter</kbd> — проверить · <kbd>↓</kbd> — список';
+    } else {
+      el.questionHint.innerHTML = '<kbd>Enter</kbd> — начать ввод';
+    }
+  }
+
+  function openCountryMenu() {
+    if (state.answerMode !== 'input' || state.revealed || state.isOver) return;
+    renderCountryOptions(el.guessInput.value);
+    state.menuOpen = true;
+    el.countryMenu.hidden = false;
+    el.guessInput.setAttribute('aria-expanded', 'true');
+    el.guessToggle.setAttribute('aria-expanded', 'true');
+    updateGuessHint();
+  }
+
+  function closeCountryMenu() {
+    if (!el.countryMenu) return;
+    state.menuOpen = false;
+    state.activeOption = -1;
+    el.countryMenu.hidden = true;
+    el.guessInput.setAttribute('aria-expanded', 'false');
+    el.guessInput.removeAttribute('aria-activedescendant');
+    el.guessToggle.setAttribute('aria-expanded', 'false');
+    updateGuessHint();
+  }
+
+  function renderCountryOptions(query) {
+    if (!el.countryList) return;
+    var normalized = normalizeAnswer(query);
+    var matches = COUNTRY_INDEX.filter(function (item) {
+      return !normalized || item.search.indexOf(normalized) !== -1;
+    });
+
+    state.filteredCountries = matches;
+    state.activeOption = -1;
+    el.countryList.innerHTML = '';
+
+    if (!matches.length) {
+      var empty = document.createElement('div');
+      empty.className = 'country-empty';
+      empty.textContent = 'Ничего не найдено — можно всё равно проверить введённый вариант';
+      el.countryList.appendChild(empty);
+      return;
+    }
+
+    var fragment = document.createDocumentFragment();
+    matches.forEach(function (item, index) {
+      var option = document.createElement('div');
+      option.className = 'country-option';
+      option.id = 'country-option-' + index;
+      option.setAttribute('role', 'option');
+      option.setAttribute('aria-selected', 'false');
+      option.dataset.index = String(index);
+      option.textContent = item.name;
+      option.addEventListener('pointerdown', function (event) {
+        event.preventDefault();
+      });
+      option.addEventListener('click', function () {
+        selectCountry(item);
+      });
+      fragment.appendChild(option);
+    });
+    el.countryList.appendChild(fragment);
+  }
+
+  function setActiveCountry(index) {
+    if (!state.menuOpen || !state.filteredCountries.length) return;
+    var count = state.filteredCountries.length;
+    if (index < 0) index = count - 1;
+    if (index >= count) index = 0;
+    state.activeOption = index;
+
+    $$('.country-option', el.countryList).forEach(function (option) {
+      var isActive = Number(option.dataset.index) === index;
+      option.classList.toggle('is-active', isActive);
+      option.setAttribute('aria-selected', isActive ? 'true' : 'false');
+    });
+
+    var active = $('#country-option-' + index, el.countryList);
+    if (active) {
+      el.guessInput.setAttribute('aria-activedescendant', active.id);
+      active.scrollIntoView({ block: 'nearest' });
+    }
+  }
+
+  function selectCountry(item) {
+    el.guessInput.value = item.name;
+    el.guessFeedback.textContent = '';
+    el.guessFeedback.classList.remove('is-error');
+    closeCountryMenu();
+    el.guessInput.focus({ preventScroll: true });
+    var end = el.guessInput.value.length;
+    try {
+      el.guessInput.setSelectionRange(end, end);
+    } catch (error) {
+      /* ignore */
+    }
+  }
+
   function shadeHex(hex, percent) {
     var num = parseInt(hex.replace('#', ''), 16);
     var amt = Math.round(2.55 * percent);
@@ -597,16 +719,17 @@
     el.revealBtn.classList.toggle('is-giveup', isInput);
     el.revealLabel.textContent = isInput ? 'Не знаю — показать ответ' : 'Показать страну';
     el.questionText.textContent = isInput
-      ? 'Напишите название. Небольшие опечатки не помешают.'
+      ? 'Выберите страну из списка или начните вводить. Небольшие опечатки не помешают.'
       : 'Вспомните название. Когда будете готовы — откройте ответ.';
     el.questionHint.innerHTML = isInput
-      ? '<kbd>Enter</kbd> — проверить'
+      ? '<kbd>Enter</kbd> — начать ввод · <kbd>↓</kbd> — список'
       : '<kbd>Пробел</kbd> или <kbd>Enter</kbd> — открыть ответ';
     if (isInput) {
       el.guessInput.value = '';
       el.guessFeedback.textContent = '';
       el.guessFeedback.classList.remove('is-error');
       el.guessBlock.classList.remove('is-shaking');
+      closeCountryMenu();
     }
 
     updateGameChrome();
@@ -741,6 +864,7 @@
     var guess = options && options.guess ? String(options.guess).trim() : '';
 
     stopTimer();
+    closeCountryMenu();
     state.revealed = true;
     state.outcome = outcome;
     state.timedOut = outcome === 'timeout';
@@ -1020,6 +1144,7 @@
 
   function goMenu() {
     stopTimer();
+    closeCountryMenu();
     state.isOver = true;
     setScreen('menu');
     updateRecordLine();
@@ -1084,6 +1209,7 @@
     if (event) event.preventDefault();
     if (state.answerMode !== 'input' || state.revealed || state.isOver) return;
 
+    closeCountryMenu();
     var value = el.guessInput.value.trim();
     if (!value) {
       el.guessFeedback.textContent = 'Введите название страны';
@@ -1146,8 +1272,62 @@
       el.guessInput.addEventListener('input', function () {
         el.guessFeedback.textContent = '';
         el.guessFeedback.classList.remove('is-error');
+        if (state.answerMode === 'input' && !state.revealed) {
+          renderCountryOptions(el.guessInput.value);
+          state.menuOpen = true;
+          el.countryMenu.hidden = false;
+          el.guessInput.setAttribute('aria-expanded', 'true');
+          el.guessToggle.setAttribute('aria-expanded', 'true');
+        }
+      });
+      el.guessInput.addEventListener('focus', function () {
+        window.setTimeout(updateGuessHint, 0);
+      });
+      el.guessInput.addEventListener('blur', function () {
+        window.setTimeout(updateGuessHint, 0);
+      });
+      el.guessInput.addEventListener('click', function () {
+        if (state.answerMode === 'input' && !state.revealed && !state.menuOpen) openCountryMenu();
+      });
+      el.guessInput.addEventListener('keydown', function (event) {
+        if (event.key === 'ArrowDown') {
+          event.preventDefault();
+          if (!state.menuOpen) openCountryMenu();
+          setActiveCountry(state.activeOption + 1);
+        } else if (event.key === 'ArrowUp') {
+          event.preventDefault();
+          if (!state.menuOpen) openCountryMenu();
+          setActiveCountry(state.activeOption - 1);
+        } else if (event.key === 'Escape') {
+          if (state.menuOpen) {
+            event.preventDefault();
+            closeCountryMenu();
+          }
+        } else if (event.key === 'Tab') {
+          closeCountryMenu();
+        } else if (event.key === 'Enter' && state.menuOpen && state.activeOption >= 0) {
+          event.preventDefault();
+          var selected = state.filteredCountries[state.activeOption];
+          if (selected) selectCountry(selected);
+        }
       });
     }
+    if (el.guessToggle) {
+      el.guessToggle.addEventListener('click', function () {
+        if (state.menuOpen) {
+          closeCountryMenu();
+          el.guessInput.focus({ preventScroll: true });
+        } else {
+          el.guessInput.focus({ preventScroll: true });
+          openCountryMenu();
+        }
+      });
+    }
+    document.addEventListener('pointerdown', function (event) {
+      if (state.menuOpen && el.guessBlock && !el.guessBlock.contains(event.target)) {
+        closeCountryMenu();
+      }
+    }, true);
 
     if (el.startBtn) el.startBtn.addEventListener('click', startGame);
     if (el.revealBtn) el.revealBtn.addEventListener('click', handleRevealClick);
@@ -1184,6 +1364,7 @@
           if (event.key === 'Enter' && tag !== 'button') {
             event.preventDefault();
             el.guessInput.focus({ preventScroll: true });
+            if (!state.menuOpen) openCountryMenu();
           }
           return;
         }
@@ -1223,6 +1404,8 @@
       showToast('Не удалось загрузить данные флагов');
       return;
     }
+
+    buildCountryIndex();
 
     /* Декоративные флаги в меню. */
     $$('[data-demo-code]').forEach(function (img) {

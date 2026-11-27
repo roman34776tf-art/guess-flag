@@ -78,6 +78,9 @@
     <symbol id="i-keyboard" viewBox="0 0 24 24">
       <rect x="2.8" y="6.2" width="18.4" height="11.6" rx="2"/><path d="M6.4 9.7h.01M9.5 9.7h.01M12.6 9.7h.01M15.7 9.7h.01M18.2 9.7h.01M6.4 12.6h.01M9.5 12.6h.01M12.6 12.6h.01M15.7 12.6h.01M18.2 12.6h.01M8 15.2h8"/>
     </symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24">
+      <path d="m6 9 6 6 6-6"/>
+    </symbol>
   </svg>
 
   <header class="site-head">
@@ -365,8 +368,14 @@
                 <form class="guess-form" id="guess-form" novalidate>
                   <label class="sr-only" for="guess-input">Название страны</label>
                   <div class="guess-field">
-                    <input id="guess-input" name="guess" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60" placeholder="Напишите страну…">
+                    <input id="guess-input" name="guess" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60" placeholder="Начните вводить или выберите…" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="country-list" aria-haspopup="listbox">
+                    <button class="guess-toggle" id="guess-toggle" type="button" aria-label="Показать список стран" aria-expanded="false">
+                      <svg class="icon" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
+                    </button>
                     <button class="guess-submit" type="submit">Проверить</button>
+                  </div>
+                  <div class="country-menu" id="country-menu" hidden>
+                    <div class="country-list" id="country-list" role="listbox" aria-label="Все страны"></div>
                   </div>
                   <p class="guess-feedback" id="guess-feedback" role="status" aria-live="polite"></p>
                 </form>
