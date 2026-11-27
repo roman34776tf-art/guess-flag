@@ -1,0 +1,124 @@
+﻿<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Страница не найдена — Атлас</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/fonts.css">
+  <style>
+    :root {
+      --paper: #f3ede1;
+      --ink: #14241d;
+      --forest: #17382d;
+      --gold: #b78a44;
+      --coral: #c25c42;
+      --line: rgba(20, 36, 29, 0.14);
+      --muted: #78857e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      display: grid;
+      min-height: 100vh;
+      margin: 0;
+      place-items: center;
+      padding: 24px;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse 70% 60% at 100% 0%, rgba(183, 138, 68, 0.18), transparent 65%),
+        radial-gradient(ellipse 60% 55% at 0% 100%, rgba(194, 92, 66, 0.08), transparent 65%),
+        var(--paper);
+      font-family: "Manrope", "Segoe UI", system-ui, sans-serif;
+    }
+    .card {
+      width: min(640px, 100%);
+      padding: clamp(28px, 6vw, 56px);
+      background: rgba(251, 247, 239, 0.7);
+      border: 1px solid var(--line);
+      border-radius: 30px;
+      box-shadow: 0 36px 90px -55px rgba(20, 36, 29, 0.55);
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.24em;
+      text-decoration: none;
+    }
+    .brand svg {
+      width: 38px;
+      height: 38px;
+      padding: 7px;
+      color: var(--paper);
+      background: var(--forest);
+      border-radius: 50%;
+    }
+    .kicker {
+      margin: 34px 0 10px;
+      color: var(--coral);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+    h1 {
+      margin: 0;
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: clamp(42px, 8vw, 68px);
+      font-weight: 500;
+      letter-spacing: -0.05em;
+      line-height: 0.96;
+    }
+    p {
+      max-width: 410px;
+      margin: 18px 0 28px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.65;
+    }
+    .back {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 13px 11px 19px;
+      color: var(--paper);
+      background: var(--forest);
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-decoration: none;
+      text-transform: uppercase;
+    }
+    .back span {
+      display: grid;
+      width: 31px;
+      height: 31px;
+      place-items: center;
+      color: var(--forest);
+      background: #ddc18d;
+      border-radius: 50%;
+      font-size: 16px;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <a class="brand" href="./" aria-label="Атлас — на главную">
+      <svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.3">
+        <path d="M6 26V6m2 2h17l-3 6 3 6H8"/>
+      </svg>
+      АТЛАС
+    </a>
+    <p class="kicker">Ошибка 404</p>
+    <h1>Такой страницы нет.</h1>
+    <p>Похоже, этот флаг ещё не открыт. Вернитесь в атлас и продолжите угадывать страны.</p>
+    <a class="back" href="./">На главную <span aria-hidden="true">→</span></a>
+  </main>
+</body>
+</html>
+
