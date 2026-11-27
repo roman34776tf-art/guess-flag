@@ -1325,7 +1325,12 @@
           event.stopPropagation();
           if (state.filteredCountries.length) {
             var index = state.activeOption >= 0 ? state.activeOption : 0;
-            selectCountry(state.filteredCountries[index]);
+            var selected = state.filteredCountries[index];
+            el.guessInput.value = selected.name;
+            state.suppressSubmitUntil = 0;
+            state.keyboardUser = true;
+            closeCountryMenu();
+            handleGuessSubmit();
           }
         } else if (event.key === 'Enter') {
           event.preventDefault();
